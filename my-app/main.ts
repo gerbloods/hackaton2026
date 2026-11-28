@@ -130,7 +130,7 @@ function mascot(mood: Mood, size: number, clock?: UIText) {
       transform: `translate(-50%, -50%) rotate(${position.angle}deg)`,
     })
   }
-  const extent = clock ? "clamp(152px, calc(46vh - 130px), 258px)" : size
+  const extent = clock ? "clamp(152px, min(calc(46vh - 130px), calc(100vw - 96px)), 258px)" : size
   return UIColumn(
     UIImage(artwork[mood]).named("mascot-" + mood).style({
       width: "92%", height: "92%", objectFit: "contain",
@@ -145,14 +145,17 @@ function mascot(mood: Mood, size: number, clock?: UIText) {
   })
 }
 
-function rays(color: string, mirrored = false) {
-  const direction = mirrored ? -1 : 1
-  return UIColumn([-34, 0, 34].map((angle, index) =>
-    UIColumn().style({
-      width: index === 1 ? 21 : 16, height: 5, borderRadius: 3,
+function rays(color: string, edge: "left" | "right") {
+  const direction = edge === "left" ? 1 : -1
+  return UIColumn([34, 0, -34].map((angle, index) => {
+    const inset = index === 1 ? 1 : 6
+    return UIColumn().style({
+      position: "absolute", top: 6 + index * 11,
+      ...(edge === "left" ? { left: inset } : { right: inset }),
+      width: index === 1 ? 23 : 18, height: 5, borderRadius: 3,
       backgroundColor: color, transform: `rotate(${angle * direction}deg)`,
-    }),
-  )).style({ width: 26, height: 42, gap: 6, justifyContent: "center", alignItems: "center" })
+    })
+  })).style({ position: "relative", width: 28, height: 40, flexShrink: 0 })
 }
 
 function brand() {
@@ -239,21 +242,19 @@ function showHome() {
     const time = now.value
     return `${padTime(time.getHours())}:${padTime(time.getMinutes())}`
   }).named("home-clock").style({
-    fontFamily: clockFamily, fontSize: "clamp(16px, calc(5vh - 15px), 27px)",
+    fontFamily: clockFamily,
+    fontSize: "clamp(16px, min(calc(5vh - 15px), calc(10.45vw - 10px)), 27px)",
     fontWeight: 700, color: "#FFF0C9",
     textAlign: "center", textWrap: "nowrap",
   })
-  const date = label(() => shortDate(now.value), 15, 900)
-  const seconds = label(() => `${padTime(now.value.getSeconds())} с`, 15, 800, palette.muted)
-    .named("home-clock-seconds").style({ width: 38, textAlign: "center" })
   const clockMascot = mascot(today ? moodOf(today) : "bright", 258, clock)
-  const leftRays = rays(palette.gold).style({ position: "absolute", top: 84, left: 2 })
-  const rightRays = rays(palette.coral, true).style({ position: "absolute", bottom: 45, right: 2 })
+  const leftRays = rays(palette.gold, "left").style({ marginBottom: 42 })
+  const rightRays = rays(palette.coral, "right").style({ marginTop: 42 })
   let timer: number | undefined
   function updateClock() {
     const time = new Date()
     now.value = time
-    timer = setTimeout(updateClock, 1000 - time.getMilliseconds())
+    timer = setTimeout(updateClock, 60_000 - time.getSeconds() * 1000 - time.getMilliseconds())
   }
 
   makeScreen("home", UIColumn(
@@ -267,20 +268,16 @@ function showHome() {
       lineHeight: "clamp(19px, 5.7vw, 23px)", borderRadius: 32, backgroundColor: palette.mint,
     }),
     UIColumn(
-      leftRays, rightRays, clockMascot,
-      UIRow(date, UIColumn().style({
-        width: 4, height: 4, borderRadius: 2, backgroundColor: palette.outline,
-      }), seconds).style({
-        gap: 8, alignItems: "center", paddingHorizontal: 13, paddingVertical: 4,
+      UIRow(leftRays, clockMascot, rightRays).style({ alignItems: "center", gap: 3 }),
+      label(() => shortDate(now.value), 15, 900).style({
+        paddingHorizontal: 15, paddingVertical: 4,
         borderRadius: 14, backgroundColor: palette.mint,
       }),
-    ).style({
-      position: "relative", width: "100%", maxWidth: 348, gap: 12, alignItems: "center",
-    }),
+    ).style({ width: "100%", gap: 12, alignItems: "center" }),
     UIColumn(
-      UIRow(rays(palette.mintStrong), label("Рассвет", 51, 900).style({
+      UIRow(rays(palette.mintStrong, "left"), label("Рассвет", 51, 900).style({
         fontSize: "clamp(41px, 13vw, 51px)", lineHeight: "clamp(44px, 14.6vw, 57px)", textWrap: "nowrap",
-      }), rays(palette.mintStrong, true)).style({ alignItems: "center", gap: 8 }),
+      }), rays(palette.mintStrong, "right")).style({ alignItems: "center", gap: 8 }),
       label("Просыпаться легче", 22, 800).style({ textAlign: "center" }),
     ).style({ alignItems: "center" }),
     surveyButton(today ? "Изменить запись" : "Начать", "start-survey", startSurvey, false, true)
@@ -320,10 +317,10 @@ function question(text: string) {
 
 function surveyMascot(mood: Mood, size: number) {
   return UIRow(
-    rays(palette.gold).style({ marginTop: -42 }),
+    rays(palette.gold, "left").style({ marginBottom: 42 }),
     mascot(mood, size),
-    rays(palette.coral, true).style({ marginTop: 35 }),
-  ).style({ alignItems: "center", gap: 7 })
+    rays(palette.coral, "right").style({ marginTop: 42 }),
+  ).style({ alignItems: "center", gap: 4 })
 }
 
 function startSurvey() {
@@ -492,12 +489,12 @@ function showHistory(date = new Date()) {
   makeScreen("history", UIColumn(
     brand(),
     UIRow(
-      rays(palette.coral),
+      rays(palette.coral, "left"),
       label("История сна", 29, 900).style({
         backgroundColor: palette.mint, borderRadius: 24,
         paddingHorizontal: 16, paddingVertical: 6, textAlign: "center",
       }),
-      rays(palette.coral, true),
+      rays(palette.coral, "right"),
     ).style({ alignItems: "center", justifyContent: "center", gap: 5, width: "100%" }),
     UIColumn(() => [calendar(), entryDetails()]).style({ width: "100%", gap: 12 }),
   ), "history", showHome).open()
