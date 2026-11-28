@@ -1,0 +1,152 @@
+{
+  "name": "Опрос, календарь и сохранение после перезапуска",
+  "width": 360,
+  "height": 740,
+  "clients": {
+    "journal": {
+      "device": "iphone"
+    }
+  },
+  "steps": [
+    {
+      "client": "journal",
+      "expect": {
+        "screen": "home",
+        "text": "Просыпаться легче"
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "nav-history",
+      "expect": {
+        "screen": "history",
+        "text": "Записи за этот день пока нет"
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "nav-home",
+      "expect": {
+        "screen": "home"
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "start-survey",
+      "expect": {
+        "screen": "duration",
+        "text": "Сколько ты спал?"
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "duration-7-to-9",
+      "expect": {
+        "screen": "rest",
+        "text": "Ты выспался?"
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "rest-yes",
+      "expect": {
+        "screen": "note",
+        "node": "mascot-bright"
+      }
+    },
+    {
+      "client": "journal",
+      "text": "Проснулся бодрым",
+      "type": "sleep-note"
+    },
+    {
+      "client": "journal",
+      "tap": "survey-back",
+      "expect": {
+        "screen": "rest"
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "rest-yes",
+      "expect": {
+        "value": {
+          "target": "sleep-note",
+          "equals": "Проснулся бодрым"
+        }
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "save-entry",
+      "expect": {
+        "screen": "history",
+        "text": "Проснулся бодрым",
+        "node": "saved-duration"
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "previous-month",
+      "expect": {
+        "notText": "Проснулся бодрым"
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "next-month",
+      "expect": {
+        "text": "Проснулся бодрым"
+      }
+    },
+    {
+      "restart": "journal",
+      "expect": {
+        "screen": "home",
+        "text": "Изменить запись"
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "nav-history",
+      "expect": {
+        "text": "Проснулся бодрым"
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "nav-survey",
+      "expect": {
+        "screen": "duration"
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "duration-under-5",
+      "expect": {
+        "screen": "rest"
+      }
+    },
+    {
+      "client": "journal",
+      "tap": "rest-no",
+      "expect": {
+        "screen": "note",
+        "node": "mascot-exhausted"
+      }
+    },
+    {
+      "client": "journal",
+      "text": "",
+      "type": "sleep-note"
+    },
+    {
+      "client": "journal",
+      "tap": "save-entry",
+      "expect": {
+        "text": "Меньше 5 часов",
+        "notText": "Проснулся бодрым"
+      }
+    }
+  ]
+}
