@@ -1,5 +1,5 @@
 {
-  "name": "Опрос, календарь и сохранение после перезапуска",
+  "name": "Часы, опрос, календарь и сохранение после перезапуска",
   "width": 360,
   "height": 740,
   "clients": {
@@ -12,7 +12,21 @@
       "client": "journal",
       "expect": {
         "screen": "home",
-        "text": "Просыпаться легче"
+        "text": "Просыпаться легче",
+        "node": "home-clock"
+      },
+      "save": {
+        "openingTime": "home-clock"
+      }
+    },
+    {
+      "clock": "+61s"
+    },
+    {
+      "client": "journal",
+      "expect": {
+        "node": "home-clock",
+        "notText": "${openingTime}"
       }
     },
     {
